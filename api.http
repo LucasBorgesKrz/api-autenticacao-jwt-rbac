@@ -1,0 +1,78 @@
+### Requisições de teste (VS Code "REST Client"; no Postman/Insomnia copie as URLs).
+### Antes: npm start   (a conta admin admin@exemplo.com / Admin@12345 é criada ao iniciar)
+@baseUrl = http://localhost:3000
+
+### 1) Registrar usuário comum -> 201 (a resposta NÃO tem senha)
+# @name registrar
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Maria Silva", "email": "maria@exemplo.com", "senha": "Senha123" }
+
+### 2) Registrar com e-mail repetido -> 409 USER_ALREADY_EXISTS
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Maria Silva", "email": "maria@exemplo.com", "senha": "Senha123" }
+
+### 3) Dados inválidos -> 400 VALIDATION_ERROR
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "M", "email": "nao-e-email", "senha": "123" }
+
+### 4) Tentar se registrar como admin -> 400 (escalada de privilégio bloqueada)
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{ "nome": "Hacker", "email": "hacker@exemplo.com", "senha": "Senha123", "perfil": "admin" }
+
+### 5) Login do usuário comum -> 200 com token JWT
+# @name loginComum
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "maria@exemplo.com", "senha": "Senha123" }
+
+### 6) Login com senha errada -> 401 INVALID_CREDENTIALS
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "maria@exemplo.com", "senha": "Errada123" }
+
+### 7) Rota privada SEM token -> 401 UNAUTHORIZED
+GET {{baseUrl}}/perfil
+
+### 8) Rota privada COM token -> 200
+GET {{baseUrl}}/perfil
+Authorization: Bearer {{loginComum.response.body.token}}
+
+### 9) Comum tentando rota de admin -> 403 FORBIDDEN
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{loginComum.response.body.token}}
+
+### 10) Login do admin -> 200
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{ "email": "admin@exemplo.com", "senha": "Admin@12345" }
+
+### 11) Admin lista usuários -> 200
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 12) Comum tentando excluir usuário -> 403 FORBIDDEN
+DELETE {{baseUrl}}/usuarios/{{registrar.response.body.id}}
+Authorization: Bearer {{loginComum.response.body.token}}
+
+### 13) Admin exclui usuário -> 204
+DELETE {{baseUrl}}/usuarios/{{registrar.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 14) Token inválido -> 401 INVALID_TOKEN
+GET {{baseUrl}}/perfil
+Authorization: Bearer isto.nao.eum-token
+
+### Documentação interativa (Swagger UI): abra no navegador
+### http://localhost:3000/api-docs
