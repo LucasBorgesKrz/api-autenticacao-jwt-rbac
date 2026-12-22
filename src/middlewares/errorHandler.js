@@ -20,6 +20,10 @@ const normalizeKnownError = (err) => {
   if (err.type === 'entity.too.large') {
     return { status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'O corpo da requisição excede o tamanho máximo permitido.' };
   }
+  // Demais erros causados pela requisição (ex.: URL ou charset inválidos) não são 500.
+  if (err.status >= 400 && err.status < 500) {
+    return { status: err.status, code: 'BAD_REQUEST', message: 'Requisição inválida.' };
+  }
   return null;
 };
 
