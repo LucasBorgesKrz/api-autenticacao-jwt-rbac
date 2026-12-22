@@ -10,7 +10,7 @@ API REST em **Node.js + Express 5** com:
 
 ## Como rodar
 
-Requer Node.js 20+.
+Requer Node.js 20+ (os testes pedem Node.js 22.19+).
 
 ```bash
 npm install
@@ -104,7 +104,7 @@ Nas rotas privadas, envie `Authorization: Bearer <token>`. Erros seguem o padrã
 | **401 x 403** | **401** = não sei quem você é (token ausente, inválido, expirado, ou usuário excluído). **403** = sei quem você é, mas seu perfil não permite. |
 | **Perfil vem do banco** | A autorização usa o perfil atual do usuário no banco, não o escrito no token. Um token com `"perfil": "admin"` de quem é `comum` continua dando 403. |
 | **Sem escalada de privilégio** | `POST /register` só cria contas `comum`; pedir `perfil: "admin"` retorna 400. O único admin vem do seed (`ADMIN_*`). |
-| **Login sem vazar informação** | E-mail inexistente e senha errada dão a **mesma** resposta 401 e levam tempo parecido (hash de mentira), então ninguém descobre quais e-mails existem. |
+| **Login sem vazar informação** | No login, e-mail inexistente e senha errada dão a **mesma** resposta 401 e levam tempo parecido (hash de mentira). O cadastro responde 409 para e-mail já usado. |
 | **E-mail único** | Garantido de forma atômica no repositório (equivale a `UNIQUE`): 5 cadastros simultâneos geram 1 usuário e 4 respostas 409. |
 | **Erros 500** | Mensagem genérica ao cliente; o detalhe só vai para o log do servidor. |
 
